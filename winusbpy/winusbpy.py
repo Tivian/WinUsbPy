@@ -212,9 +212,10 @@ class WinUsbPy(object):
             buff = c_ubyte()
             buffer_length = 0
 
+        length_transferred = c_ulong(0)
         result = self.api.exec_function_winusb(WinUsb_ControlTransfer, self.handle_winusb, setup_packet, byref(buff),
-                                               c_ulong(buffer_length), byref(c_ulong(0)), None)
-        return {"result": result != 0, "buffer": [buff]}
+                                               c_ulong(buffer_length), byref(length_transferred), None)
+        return {"result": result != 0, "buffer": bytes(buff[:length_transferred.value])}
 
     def write(self, pipe_id, write_buffer):
         write_buffer = create_string_buffer(write_buffer)
